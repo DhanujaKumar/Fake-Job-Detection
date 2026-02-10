@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fake Job Posting Detection</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 40px;
+        }
+
+        /* Tabs */
+        .tab-buttons {
+            margin-bottom: 20px;
+        }
+
+        .tab-buttons button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            background-color: #ddd;
+            margin-right: 5px;
+        }
+
+        .tab-buttons button.active {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+        }
+
+        button.submit-btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        /* Table styling for classification report */
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+
+        img {
+            margin-top: 15px;
+            margin-bottom: 25px;
+            border: 1px solid #ccc;
+        }
+    </style>
+
+    <script>
+        function openTab(tabId) {
+            const tabs = document.getElementsByClassName("tab-content");
+            const buttons = document.getElementsByClassName("tab-btn");
+
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                buttons[i].classList.remove("active");
+            }
+
+            document.getElementById(tabId).classList.add("active");
+            event.target.classList.add("active");
+        }
+    </script>
+</head>
+
+<body>
+
+<h2>Fake Job Posting Detection</h2>
+
+<!-- TAB BUTTONS -->
+<div class="tab-buttons">
+    <button class="tab-btn active" onclick="openTab('predict')">
+        Prediction
+    </button>
+    <button class="tab-btn" onclick="openTab('visuals')">
+        Visualizations
+    </button>
+</div>
+
+<!-- ================= TAB 1: PREDICTION ================= -->
+<div id="predict" class="tab-content active">
+    <form method="POST">
+        <textarea name="job_description"
+                  placeholder="Paste job description here..."></textarea><br>
+        <button type="submit" class="submit-btn">Analyze</button>
+    </form>
+
+    {% if prediction %}
+    <div class="result">
+        <strong>Result:</strong> {{ prediction }}<br>
+        <strong>Confidence:</strong> {{ confidence }}%
+    </div>
+    {% endif %}
+</div>
+
+<!-- ================= TAB 2: VISUALIZATIONS ================= -->
+<div id="visuals" class="tab-content">
+
+    <h3>📊 Model Visualizations</h3>
+
+    <h4>1️⃣ Target Distribution (Before SMOTE)</h4>
+    <img src="{{ url_for('static', filename='target_distribution.png') }}" width="600">
+
+    <h4>2️⃣ Target Distribution (After SMOTE)</h4>
+    <img src="{{ url_for('static', filename='smote_distribution.png') }}" width="600">
+
+    <h4>3️⃣ Confusion Matrix</h4>
+    <img src="{{ url_for('static', filename='confusion_matrix.png') }}" width="500">
+
+<h4>4️⃣ Classification Report</h4>
+
+{% if report_table %}
+    <div style="overflow-x:auto;">
+        {{ report_table | safe }}
+    </div>
+{% else %}
+    <p style="color: red;">
+        ⚠️ Classification report not available.
+        Please ensure the model has been trained and the report is loaded in Flask.
+    </p>
+{% endif %}
+
+</div>
+
+</body>
+</html>
